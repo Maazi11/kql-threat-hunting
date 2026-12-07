@@ -1,0 +1,13 @@
+// id: H08
+// title: Rare parent-child process pairs (stack counting)
+// attack: T1059, T1204.002
+// severity: low
+// table: DeviceProcessEvents
+// description: Count every parent -> child pair across the fleet and keep the rarest. Most results are
+//   harmless one-offs, but macro payloads and dropped tools tend to show up here first.
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| summarize Executions = count(), Hosts = dcount(DeviceName), FirstSeen = min(Timestamp)
+    by Parent = tolower(InitiatingProcessFileName), Child = tolower(FileName)
+| where Hosts == 1 and Executions <= 2
+| order by FirstSeen asc

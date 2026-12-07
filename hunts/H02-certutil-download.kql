@@ -1,0 +1,13 @@
+// id: H02
+// title: certutil used to download a file
+// attack: T1105, T1140
+// severity: high
+// table: DeviceProcessEvents
+// description: certutil -urlcache / -split with a URL is a living-off-the-land download.
+//   Admins use certutil -hashfile daily, which this query deliberately does not match.
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where FileName =~ "certutil.exe"
+| where ProcessCommandLine has_any ("urlcache", "verifyctl") and ProcessCommandLine contains "http"
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, ProcessCommandLine
+| order by Timestamp asc

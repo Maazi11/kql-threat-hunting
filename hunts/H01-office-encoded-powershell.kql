@@ -1,0 +1,14 @@
+// id: H01
+// title: Office application spawns encoded PowerShell
+// attack: T1566.001, T1059.001, T1027
+// severity: high
+// table: DeviceProcessEvents
+// description: Word/Excel/Outlook starting PowerShell with an encoded command is a classic macro payload.
+//   SCCM (CcmExec.exe) also runs encoded PowerShell, so the parent process is what separates the two.
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine has_any ("-enc", "-e", "-EncodedCommand", "-ec")
+| where InitiatingProcessFileName in~ ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe", "mspub.exe")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine
+| order by Timestamp asc

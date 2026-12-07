@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kql-threat-hunting"
+version = "0.1.0"
+description = "KQL threat-hunting queries for Microsoft Defender XDR / Sentinel, tested offline against synthetic tables with a small KQL interpreter."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Muhammad Maaz Bin Iftikhar" }]
+requires-python = ">=3.10"
+dependencies = ["Jinja2>=3.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+kqlhunt = "kqlhunt.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+kqlhunt = ["templates/*.j2"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>KQL Hunt Report</title>
+<style>
+:root{--bg:#0B1220;--panel:#121B2B;--line:#22314A;--text:#E6EDF3;--muted:#8B9BB0;--accent:#4FB3FF;--crit:#E5484D;--high:#F76B15;--med:#F5A524;--low:#8B9BB0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px}
+h1{font-size:26px;margin:0}h2{font-size:18px;margin:28px 0 10px}.muted{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.card .l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.card .v{font-size:26px;font-weight:700}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sev{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#111}
+.sev-critical{background:var(--crit);color:#fff}.sev-high{background:var(--high)}.sev-medium{background:var(--med)}.sev-low{background:var(--low)}
+.hunt{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:14px 16px}
+.hunt.nohit{opacity:.6}
+.hunt h3{margin:0 0 4px;font-size:16px}.tags span{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:4px;color:var(--accent)}
+pre{background:#0d1626;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font:12px/1.5 Consolas,"DejaVu Sans Mono",monospace;color:#B8C4D3}
+.res td,.res th{font:12px/1.4 Consolas,"DejaVu Sans Mono",monospace}
+.res{margin-top:10px}
+</style></head><body><main>
+<h1>KQL Threat Hunt Report</h1>
+<div class="muted">kqlhunt v{{ version }} · data up to {{ now }} · generated {{ generated }} · synthetic Defender XDR tables</div>
+<div class="cards">
+ <div class="card"><div class="l">Hunts run</div><div class="v">{{ results|length }}</div></div>
+ <div class="card"><div class="l">Hunts with hits</div><div class="v">{{ hunts_hit }}</div></div>
+ <div class="card"><div class="l">Result rows</div><div class="v">{{ total_hits }}</div></div>
+ <div class="card"><div class="l">Most-hit host</div><div class="v" style="font-size:16px;padding-top:8px">{% if hosts %}{{ hosts[0][0] }} ({{ hosts[0][1]|length }}){% else %}none{% endif %}</div></div>
+</div>
+<h2>Hosts by number of hunts that matched</h2>
+<table><tr><th>Host</th><th>Hunts</th></tr>
+{% for host, ids in hosts %}<tr><td>{{ host }}</td><td>{{ ids|join(", ") }}</td></tr>{% else %}<tr><td colspan="2" class="muted">No host-level hits.</td></tr>{% endfor %}
+</table>
+<h2>Hunts</h2>
+{% for r in results %}
+<section class="hunt{% if not r.hit %} nohit{% endif %}" id="{{ r.hunt.id }}">
+ <h3>{{ r.hunt.id }} · {{ r.hunt.title }} <span class="sev sev-{{ r.hunt.severity }}">{{ r.hunt.severity|upper }}</span> <span class="muted">{{ r.rows|length }} hit(s)</span></h3>
+ <div class="tags">{% for t in r.hunt.attack %}<span>{{ t }}</span>{% endfor %}<span>{{ r.hunt.table }}</span></div>
+ <p class="muted">{{ r.hunt.description }}</p>
+ <details><summary class="muted">Query</summary><pre>{{ r.hunt.query }}</pre></details>
+ {% if r.rows %}{% set out = rows_for_output(r.rows) %}
+ <table class="res"><tr>{% for k in out[0].keys() %}<th>{{ k }}</th>{% endfor %}</tr>
+ {% for row in out %}<tr>{% for v in row.values() %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</table>
+ {% endif %}
+</section>
+{% endfor %}
+</main></body></html>

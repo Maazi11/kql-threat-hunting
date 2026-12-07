@@ -1,0 +1,12 @@
+// id: H03
+// title: LSASS memory dump via comsvcs.dll MiniDump
+// attack: T1003.001
+// severity: critical
+// table: DeviceProcessEvents
+// description: rundll32 calling comsvcs.dll MiniDump is a common way to dump LSASS for credential theft.
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where FileName =~ "rundll32.exe"
+| where ProcessCommandLine has "comsvcs.dll" and ProcessCommandLine has "MiniDump"
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, ProcessCommandLine
+| order by Timestamp asc

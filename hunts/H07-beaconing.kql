@@ -1,0 +1,16 @@
+// id: H07
+// title: C2 beaconing candidates (frequent, steady connections)
+// attack: T1071.001, T1573
+// severity: medium
+// table: DeviceNetworkEvents
+// description: Implants call home on a timer. Look for one process talking to one IP many times, spread over
+//   many hours, with a short average interval. Hourly update checks have a long interval and drop out.
+//   Output is a candidate list for triage, not a verdict.
+DeviceNetworkEvents
+| where Timestamp > ago(7d)
+| summarize Connections = count(), ActiveHours = dcount(bin(Timestamp, 1h)), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by DeviceName, InitiatingProcessFileName, RemoteIP, RemotePort
+| where Connections >= 50 and ActiveHours >= 6
+| extend AvgIntervalSec = ((LastSeen - FirstSeen) / 1s) / (Connections - 1)
+| where AvgIntervalSec <= 900
+| order by Connections desc

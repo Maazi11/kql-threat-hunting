@@ -1,0 +1,13 @@
+// id: H04
+// title: Account added to the local Administrators group
+// attack: T1098, T1136.001
+// severity: high
+// table: DeviceProcessEvents
+// description: net.exe / net1.exe adding a member to Administrators. Help-desk adds to other groups
+//   (e.g. Remote Desktop Users) are excluded by matching the group name.
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where FileName in~ ("net.exe", "net1.exe")
+| where ProcessCommandLine has "localgroup" and ProcessCommandLine has "administrators" and ProcessCommandLine has "/add"
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, ProcessCommandLine
+| order by Timestamp asc

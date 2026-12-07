@@ -1,0 +1,13 @@
+// id: H05
+// title: Volume shadow copies deleted
+// attack: T1490
+// severity: critical
+// table: DeviceProcessEvents
+// description: Deleting shadow copies removes local recovery points and usually comes right before ransomware.
+//   Backup software listing shadows (vssadmin list shadows) is normal and not matched.
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where (FileName =~ "vssadmin.exe" and ProcessCommandLine has "delete" and ProcessCommandLine has "shadows")
+    or (FileName =~ "wmic.exe" and ProcessCommandLine has "shadowcopy" and ProcessCommandLine has "delete")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, ProcessCommandLine
+| order by Timestamp asc
